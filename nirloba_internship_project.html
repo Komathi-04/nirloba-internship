@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nirloba IT Internship Project</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #ffffff;
+    --bg2:      #f5f5f3;
+    --bg3:      #eeede9;
+    --txt:      #1a1a18;
+    --txt2:     #6b6b66;
+    --txt3:     #aaa9a3;
+    --bdr:      rgba(0,0,0,0.08);
+    --bdr2:     rgba(0,0,0,0.15);
+    --success:  #1a7a4a;
+    --success-bg: #edf7f2;
+    --danger:   #c0392b;
+    --danger-bg:#fdf0ee;
+    --info:     #1a4fa0;
+    --info-bg:  #edf2fc;
+    --rad:      12px;
+    --rad2:     8px;
+    --mono:     'JetBrains Mono', 'Fira Mono', 'Courier New', monospace;
+    --sans:     'Segoe UI', system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:      #1c1c1a;
+      --bg2:     #252523;
+      --bg3:     #2e2e2b;
+      --txt:     #f0efe8;
+      --txt2:    #9b9a94;
+      --txt3:    #5a5a55;
+      --bdr:     rgba(255,255,255,0.07);
+      --bdr2:    rgba(255,255,255,0.14);
+      --success: #4caf82;
+      --success-bg: #0f2b1e;
+      --danger:  #e06c6c;
+      --danger-bg:#2b1212;
+      --info:    #6ba3e8;
+      --info-bg: #0e1e36;
+    }
+  }
+
+  body {
+    font-family: var(--mono);
+    background: var(--bg3);
+    color: var(--txt);
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; }
+
+  .header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px;
+    padding: 20px 24px;
+    background: var(--bg);
+    border-radius: var(--rad);
+    border: 0.5px solid var(--bdr2);
+  }
+  .logo {
+    width: 44px; height: 44px; border-radius: var(--rad2);
+    background: var(--info-bg); display: flex; align-items: center;
+    justify-content: center; font-size: 22px; flex-shrink: 0;
+  }
+  .header h1 { font-size: 17px; font-weight: 600; color: var(--txt); }
+  .header p  { font-size: 12px; color: var(--txt2); margin-top: 2px; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+  .tab {
+    padding: 8px 18px; border: 0.5px solid var(--bdr2); border-radius: var(--rad2);
+    font-size: 13px; cursor: pointer; color: var(--txt2);
+    background: var(--bg); font-family: var(--mono);
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--txt); border-color: var(--txt3); }
+  .tab.active { background: var(--txt); color: var(--bg); border-color: var(--txt); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--bg); border: 0.5px solid var(--bdr);
+    border-radius: var(--rad); padding: 20px;
+  }
+  .card h3 {
+    font-size: 11px; font-weight: 600; color: var(--txt2);
+    text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 14px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* Stats */
+  .stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--bg2); border-radius: var(--rad2); padding: 12px 14px; text-align: center; }
+  .stat-val { font-size: 22px; font-weight: 600; color: var(--txt); }
+  .stat-lbl { font-size: 11px; color: var(--txt2); margin-top: 3px; }
+
+  /* Forms */
+  .form-row { margin-bottom: 10px; }
+  .form-row label { font-size: 11px; color: var(--txt2); display: block; margin-bottom: 4px; }
+  .form-row input, .form-row select {
+    width: 100%; padding: 8px 10px;
+    border: 0.5px solid var(--bdr2); border-radius: var(--rad2);
+    background: var(--bg2); color: var(--txt);
+    font-size: 13px; font-family: var(--mono);
+    outline: none; transition: border-color 0.15s;
+  }
+  .form-row input:focus, .form-row select:focus { border-color: var(--txt3); }
+
+  .btn {
+    padding: 8px 16px; border: 0.5px solid var(--bdr2); border-radius: var(--rad2);
+    font-size: 13px; cursor: pointer; background: var(--bg2); color: var(--txt);
+    font-family: var(--mono); transition: all 0.15s;
+  }
+  .btn:hover { background: var(--txt); color: var(--bg); }
+  .btn-primary { background: var(--txt); color: var(--bg); border-color: var(--txt); }
+  .btn-primary:hover { opacity: 0.75; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+  /* Account list */
+  .account-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-radius: var(--rad2);
+    border: 0.5px solid var(--bdr); margin-bottom: 6px;
+    background: var(--bg2); font-size: 13px; cursor: pointer;
+    transition: border-color 0.1s;
+  }
+  .account-item:hover, .account-item.selected { border-color: var(--bdr2); background: var(--bg3); }
+  .account-id { font-weight: 600; color: var(--txt); }
+  .account-name { color: var(--txt2); font-size: 11px; }
+  .account-bal { color: var(--success); font-weight: 600; }
+
+  /* Txn log */
+  .txn-log { max-height: 200px; overflow-y: auto; }
+  .txn-item {
+    display: flex; justify-content: space-between;
+    padding: 7px 0; border-bottom: 0.5px solid var(--bdr);
+    font-size: 12px;
+  }
+  .txn-item:last-child { border-bottom: none; }
+  .txn-credit { color: var(--success); }
+  .txn-debit  { color: var(--danger); }
+
+  /* Messages */
+  .msg { padding: 8px 12px; border-radius: var(--rad2); font-size: 12px; margin-top: 10px; }
+  .msg.success { background: var(--success-bg); color: var(--success); }
+  .msg.error   { background: var(--danger-bg);  color: var(--danger); }
+
+  /* ML Sliders */
+  .slider-row { margin-bottom: 10px; }
+  .slider-row label {
+    font-size: 12px; color: var(--txt2);
+    display: flex; justify-content: space-between; margin-bottom: 4px;
+  }
+  .slider-row label span { color: var(--txt); font-weight: 600; }
+  input[type=range] { width: 100%; accent-color: var(--txt); }
+
+  /* Feature flags */
+  .feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0; }
+  .feature-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; padding: 7px 10px;
+    border-radius: var(--rad2); border: 0.5px solid var(--bdr);
+    background: var(--bg2); cursor: pointer;
+    transition: border-color 0.1s;
+  }
+  .feature-item:hover { border-color: var(--bdr2); }
+  .feature-item input[type=checkbox] { width: 13px; height: 13px; accent-color: var(--danger); }
+
+  /* Result box */
+  .result-box {
+    padding: 20px; border-radius: var(--rad); text-align: center;
+    margin-top: 12px; border: 0.5px solid var(--bdr); transition: border-color 0.3s;
+  }
+  .result-label { font-size: 11px; color: var(--txt2); text-transform: uppercase; letter-spacing: 0.07em; }
+  .result-score { font-size: 40px; font-weight: 700; margin: 6px 0; transition: color 0.3s; }
+  .result-verdict {
+    font-size: 12px; padding: 4px 16px; border-radius: 99px;
+    display: inline-block; margin-top: 6px; font-weight: 600;
+  }
+  .clean   { color: var(--success); }
+  .malware { color: var(--danger); }
+  .clean-bg   { background: var(--success-bg); color: var(--success); }
+  .malware-bg { background: var(--danger-bg);  color: var(--danger); }
+
+  /* Bar chart */
+  .bar-chart { margin-top: 14px; }
+  .bar-chart h3 { font-size: 11px; font-weight: 600; color: var(--txt2); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .bar-label { width: 90px; font-size: 11px; color: var(--txt2); text-align: right; flex-shrink: 0; }
+  .bar-wrap  { flex: 1; background: var(--bg3); border-radius: 99px; height: 7px; overflow: hidden; }
+  .bar-fill  { height: 100%; border-radius: 99px; transition: width 0.4s; }
+  .bar-val   { width: 30px; font-size: 11px; color: var(--txt2); }
+
+  /* Code */
+  .code-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  .code-tab {
+    padding: 5px 14px; font-size: 11px; border: 0.5px solid var(--bdr);
+    border-radius: var(--rad2); cursor: pointer; color: var(--txt2);
+    background: var(--bg2); font-family: var(--mono);
+  }
+  .code-tab.active { color: var(--txt); border-color: var(--bdr2); background: var(--bg3); }
+  pre {
+    background: var(--bg3); border: 0.5px solid var(--bdr);
+    border-radius: var(--rad); padding: 16px; font-size: 11.5px;
+    overflow-x: auto; color: var(--txt); line-height: 1.7;
+    max-height: 420px; overflow-y: auto; white-space: pre;
+  }
+  .kw  { color: #9b59b6; }
+  .fn  { color: #2980b9; }
+  .str { color: #27ae60; }
+  .cm  { color: var(--txt3); font-style: italic; }
+  .num { color: #e67e22; }
+
+  .empty { font-size: 12px; color: var(--txt3); padding: 8px 0; }
+
+  footer {
+    text-align: center; font-size: 11px; color: var(--txt3);
+    margin-top: 24px; padding-top: 16px;
+    border-top: 0.5px solid var(--bdr);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="logo">&#128970;</div>
+    <div>
+      <h1>Nirloba IT Pvt Ltd — Internship Project</h1>
+      <p>Python Banking System &nbsp;+&nbsp; ML Malware Detection &nbsp;|&nbsp; Intern Review Build</p>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('banking')">&#127974;&nbsp; Banking System</button>
+    <button class="tab" onclick="switchTab('ml')">&#129302;&nbsp; Malware Detector</button>
+    <button class="tab" onclick="switchTab('code')">&#128196;&nbsp; Source Code</button>
+  </div>
+
+  <!-- ===================== BANKING ===================== -->
+  <div class="panel active" id="tab-banking">
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val" id="s-accounts">0</div><div class="stat-lbl">Accounts</div></div>
+      <div class="stat"><div class="stat-val" id="s-deposits">&#8377;0</div><div class="stat-lbl">Total Deposited</div></div>
+      <div class="stat"><div class="stat-val" id="s-txns">0</div><div class="stat-lbl">Transactions</div></div>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>Create Account</h3>
+          <div class="form-row"><label>Full Name</label><input id="b-name" placeholder="e.g. Arjun Kumar" /></div>
+          <div class="form-row"><label>Initial Deposit (&#8377;)</label><input id="b-init" type="number" placeholder="e.g. 5000" min="0" /></div>
+          <button class="btn btn-primary" onclick="createAccount()">+ Create Account</button>
+          <div id="b-create-msg"></div>
+        </div>
+        <div class="card">
+          <h3>Accounts</h3>
+          <div id="account-list"><p class="empty">No accounts yet.</p></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>Transactions</h3>
+          <div class="form-row"><label>Select Account</label>
+            <select id="b-select"><option value="">-- Select Account --</option></select>
+          </div>
+          <div class="form-row"><label>Amount (&#8377;)</label><input id="b-amount" type="number" placeholder="e.g. 1000" min="1" /></div>
+          <div class="btn-row">
+            <button class="btn" onclick="doTxn('deposit')">&#11014; Deposit</button>
+            <button class="btn" onclick="doTxn('withdraw')">&#11015; Withdraw</button>
+            <button class="btn" onclick="checkBalance()">&#128196; Balance</button>
+          </div>
+          <div id="b-txn-msg"></div>
+        </div>
+        <div class="card">
+          <h3>Transaction Log</h3>
+          <div class="txn-log" id="txn-log"><p class="empty">No transactions yet.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ML ===================== -->
+  <div class="panel" id="tab-ml">
+    <div class="grid-2">
+      <div class="card">
+        <h3>File Feature Inputs</h3>
+        <p style="font-size:11px;color:var(--txt2);margin-bottom:14px;line-height:1.6">Adjust the sliders to simulate a file's behavioral profile. The classifier scores its malware probability in real time.</p>
+        <div class="slider-row">
+          <label>Byte Entropy <span id="v-entropy">6.2</span></label>
+          <input type="range" min="0" max="8" step="0.1" value="6.2" oninput="updateVal('v-entropy',parseFloat(this.value).toFixed(1));runML()" />
+        </div>
+        <div class="slider-row">
+          <label>File Size (KB) <span id="v-size">420</span></label>
+          <input type="range" min="1" max="2000" step="1" value="420" oninput="updateVal('v-size',this.value);runML()" />
+        </div>
+        <div class="slider-row">
+          <label>API Call Count <span id="v-api">38</span></label>
+          <input type="range" min="0" max="200" step="1" value="38" oninput="updateVal('v-api',this.value);runML()" />
+        </div>
+        <div class="slider-row">
+          <label>Network Connections <span id="v-net">3</span></label>
+          <input type="range" min="0" max="50" step="1" value="3" oninput="updateVal('v-net',this.value);runML()" />
+        </div>
+        <div class="slider-row">
+          <label>Registry Writes <span id="v-reg">2</span></label>
+          <input type="range" min="0" max="100" step="1" value="2" oninput="updateVal('v-reg',this.value);runML()" />
+        </div>
+        <p style="font-size:11px;color:var(--txt2);margin-top:10px;margin-bottom:6px">Suspicious behaviors detected:</p>
+        <div class="feature-list" id="feature-list"></div>
+        <p style="font-size:10px;color:var(--txt3);line-height:1.6;margin-top:10px">
+          <strong style="color:var(--txt2)">Model:</strong> Logistic regression classifier on PE file features — entropy, API calls, network activity, registry mutations &amp; behavior flags.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Detection Result</h3>
+        <div class="result-box" id="result-box">
+          <div class="result-label">Threat Score</div>
+          <div class="result-score" id="res-score">--</div>
+          <div class="result-verdict" id="res-verdict" style="background:var(--bg2);color:var(--txt2)">Run analysis</div>
+        </div>
+        <div class="bar-chart">
+          <h3>Feature Contributions</h3>
+          <div id="bar-chart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CODE ===================== -->
+  <div class="panel" id="tab-code">
+    <div class="code-tabs">
+      <button class="code-tab active" onclick="switchCode('banking')">banking_system.py</button>
+      <button class="code-tab" onclick="switchCode('ml')">malware_detector.py</button>
+    </div>
+    <pre id="code-display"></pre>
+  </div>
+
+  <footer>Nirloba IT Pvt Ltd &nbsp;|&nbsp; Python Internship Project &nbsp;|&nbsp; 2024</footer>
+</div>
+
+<script>
+// ─── Banking Logic ───────────────────────────────────────────
+let accounts = {}, accCounter = 1001, totalDeposits = 0, totalTxns = 0;
+
+function createAccount() {
+  const name = document.getElementById('b-name').value.trim();
+  const init = parseFloat(document.getElementById('b-init').value) || 0;
+  const msg  = document.getElementById('b-create-msg');
+  if (!name) { showMsg('b-create-msg', 'Enter a name.', 'error'); return; }
+  if (init < 0) { showMsg('b-create-msg', 'Initial deposit cannot be negative.', 'error'); return; }
+  const id = 'ACC' + accCounter++;
+  accounts[id] = { name, balance: init, txns: [] };
+  if (init > 0) {
+    accounts[id].txns.push({ type: 'Opening deposit', amount: init, time: now() });
+    totalDeposits += init; totalTxns++;
+  }
+  showMsg('b-create-msg', `Account ${id} created for ${name}.`, 'success');
+  document.getElementById('b-name').value = '';
+  document.getElementById('b-init').value = '';
+  renderAccounts();
+}
+
+function doTxn(type) {
+  const id  = document.getElementById('b-select').value;
+  const amt = parseFloat(document.getElementById('b-amount').value);
+  if (!id)  { showMsg('b-txn-msg', 'Select an account.', 'error'); return; }
+  if (!amt || amt <= 0) { showMsg('b-txn-msg', 'Enter a valid amount.', 'error'); return; }
+  if (type === 'withdraw' && amt > accounts[id].balance) {
+    showMsg('b-txn-msg', 'Insufficient balance.', 'error'); return;
+  }
+  if (type === 'deposit') {
+    accounts[id].balance += amt;
+    accounts[id].txns.push({ type: 'Deposit', amount: amt, time: now() });
+    totalDeposits += amt;
+    showMsg('b-txn-msg', `₹${fmt(amt)} deposited. New balance: ₹${fmt(accounts[id].balance)}`, 'success');
+  } else {
+    accounts[id].balance -= amt;
+    accounts[id].txns.push({ type: 'Withdrawal', amount: -amt, time: now() });
+    showMsg('b-txn-msg', `₹${fmt(amt)} withdrawn. New balance: ₹${fmt(accounts[id].balance)}`, 'success');
+  }
+  totalTxns++;
+  document.getElementById('b-amount').value = '';
+  renderAccounts(); renderTxnLog(id);
+}
+
+function checkBalance() {
+  const id = document.getElementById('b-select').value;
+  if (!id) { showMsg('b-txn-msg', 'Select an account.', 'error'); return; }
+  showMsg('b-txn-msg', `Balance for ${accounts[id].name}: ₹${fmt(accounts[id].balance)}`, 'success');
+}
+
+function renderAccounts() {
+  const ids = Object.keys(accounts);
+  document.getElementById('s-accounts').textContent = ids.length;
+  document.getElementById('s-deposits').textContent = '₹' + fmt(totalDeposits);
+  document.getElementById('s-txns').textContent = totalTxns;
+  const list = document.getElementById('account-list');
+  const sel  = document.getElementById('b-select');
+  if (!ids.length) {
+    list.innerHTML = '<p class="empty">No accounts yet.</p>';
+    sel.innerHTML  = '<option value="">-- Select Account --</option>';
+    return;
+  }
+  list.innerHTML = ids.map(id => `
+    <div class="account-item" onclick="selectAccount('${id}')" id="li-${id}">
+      <div><div class="account-id">${id}</div><div class="account-name">${accounts[id].name}</div></div>
+      <div class="account-bal">₹${fmt(accounts[id].balance)}</div>
+    </div>`).join('');
+  sel.innerHTML = '<option value="">-- Select Account --</option>' +
+    ids.map(id => `<option value="${id}">${id} — ${accounts[id].name}</option>`).join('');
+}
+
+function selectAccount(id) {
+  document.getElementById('b-select').value = id;
+  document.querySelectorAll('.account-item').forEach(el => el.classList.remove('selected'));
+  const li = document.getElementById('li-' + id);
+  if (li) li.classList.add('selected');
+  renderTxnLog(id);
+}
+
+function renderTxnLog(id) {
+  const log  = document.getElementById('txn-log');
+  const txns = accounts[id] ? accounts[id].txns : [];
+  if (!txns.length) { log.innerHTML = '<p class="empty">No transactions.</p>'; return; }
+  log.innerHTML = [...txns].reverse().map(t => `
+    <div class="txn-item">
+      <span>${t.type} <span style="color:var(--txt3);font-size:10px">${t.time}</span></span>
+      <span class="${t.amount >= 0 ? 'txn-credit' : 'txn-debit'}">${t.amount >= 0 ? '+' : ''}₹${fmt(Math.abs(t.amount))}</span>
+    </div>`).join('');
+}
+
+function showMsg(id, text, type) {
+  document.getElementById(id).innerHTML = `<div class="msg ${type}">${text}</div>`;
+}
+function fmt(n) { return Number(n).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function now()  { return new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'}); }
+
+// ─── ML Logic ────────────────────────────────────────────────
+const FEATURES = [
+  {id:'f-pack',  label:'Packed executable'},
+  {id:'f-shell', label:'Shellcode-like bytes'},
+  {id:'f-inject',label:'Process injection'},
+  {id:'f-keylog',label:'Keyboard hook'},
+  {id:'f-persist',label:'Persistence mechanism'},
+  {id:'f-exfil', label:'Data exfiltration'},
+];
+
+function buildFeatureList() {
+  const fl = document.getElementById('feature-list');
+  if (fl.children.length > 0) return;
+  fl.innerHTML = FEATURES.map(f => `
+    <label class="feature-item">
+      <input type="checkbox" id="${f.id}" onchange="runML()">
+      <span style="color:var(--txt)">${f.label}</span>
+    </label>`).join('');
+}
+
+function updateVal(id, v) { document.getElementById(id).textContent = v; }
+
+function runML() {
+  const entropy = parseFloat(document.getElementById('v-entropy').value);
+  const size    = parseInt(document.getElementById('v-size').value);
+  const api     = parseInt(document.getElementById('v-api').value);
+  const net     = parseInt(document.getElementById('v-net').value);
+  const reg     = parseInt(document.getElementById('v-reg').value);
+  const flags   = FEATURES.map(f => document.getElementById(f.id) ? document.getElementById(f.id).checked : false);
+  const flagScore = flags.filter(Boolean).length;
+
+  const w_entropy = ((entropy - 4.5) / 3.5) * 0.28;
+  const w_size    = (Math.min(size, 2000) / 2000) * 0.08;
+  const w_api     = (Math.min(api, 200)  / 200)   * 0.18;
+  const w_net     = (Math.min(net, 50)   / 50)    * 0.22;
+  const w_reg     = (Math.min(reg, 100)  / 100)   * 0.12;
+  const w_flag    = (flagScore / FEATURES.length)  * 0.32;
+  const raw       = w_entropy + w_size + w_api + w_net + w_reg + w_flag;
+  const score     = Math.max(0, Math.min(100, Math.round(raw * 100)));
+  const isMalware = score >= 50;
+
+  const rb = document.getElementById('result-box');
+  rb.style.borderColor = isMalware ? 'var(--danger)' : 'var(--success)';
+  const rs = document.getElementById('res-score');
+  rs.textContent = score + '%';
+  rs.className   = 'result-score ' + (isMalware ? 'malware' : 'clean');
+  const vd = document.getElementById('res-verdict');
+  vd.textContent = isMalware ? 'MALWARE DETECTED' : 'CLEAN FILE';
+  vd.className   = 'result-verdict ' + (isMalware ? 'malware-bg' : 'clean-bg');
+
+  const contribs = [
+    {label:'Entropy',  val: Math.round(Math.max(0, w_entropy)*100), color:'#9b59b6'},
+    {label:'API calls',val: Math.round(w_api*100),                  color:'#2980b9'},
+    {label:'Network',  val: Math.round(w_net*100),                  color:'#e67e22'},
+    {label:'Registry', val: Math.round(w_reg*100),                  color:'#27ae60'},
+    {label:'Behaviors',val: Math.round(w_flag*100),                 color:'#c0392b'},
+    {label:'File size',val: Math.round(w_size*100),                 color:'#7f8c8d'},
+  ];
+  const maxC = Math.max(...contribs.map(c => c.val), 1);
+  document.getElementById('bar-chart').innerHTML = contribs.map(c => `
+    <div class="bar-row">
+      <span class="bar-label">${c.label}</span>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${Math.round(c.val/maxC*100)}%;background:${c.color}"></div></div>
+      <span class="bar-val">${c.val}%</span>
+    </div>`).join('');
+}
+
+// ─── Tab switching ────────────────────────────────────────────
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((el, i) =>
+    el.classList.toggle('active', ['banking','ml','code'][i] === t));
+  document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  if (t === 'ml')   { buildFeatureList(); runML(); }
+  if (t === 'code') showCode('banking');
+}
+
+// ─── Code display ─────────────────────────────────────────────
+function switchCode(which) {
+  document.querySelectorAll('.code-tab').forEach((el, i) =>
+    el.classList.toggle('active', ['banking','ml'][i] === which));
+  showCode(which);
+}
+
+const BANKING_CODE = `<span class="cm"># banking_system.py — Nirloba IT Pvt Ltd Internship Project</span>
+<span class="cm"># Core Python: loops, dicts, functions, conditional statements</span>
+
+accounts = {}
+acc_counter = <span class="num">1001</span>
+
+<span class="kw">def</span> <span class="fn">create_account</span>(name, initial_deposit=<span class="num">0</span>):
+    <span class="str">"""Create a new bank account."""</span>
+    <span class="kw">global</span> acc_counter
+    <span class="kw">if</span> initial_deposit &lt; <span class="num">0</span>:
+        <span class="kw">return</span> <span class="str">"Error: Initial deposit cannot be negative."</span>
+    acc_id = <span class="str">f"ACC{acc_counter}"</span>
+    accounts[acc_id] = {
+        <span class="str">"name"</span>: name,
+        <span class="str">"balance"</span>: initial_deposit,
+        <span class="str">"transactions"</span>: []
+    }
+    <span class="kw">if</span> initial_deposit &gt; <span class="num">0</span>:
+        accounts[acc_id][<span class="str">"transactions"</span>].append(
+            {<span class="str">"type"</span>: <span class="str">"Opening deposit"</span>, <span class="str">"amount"</span>: initial_deposit}
+        )
+    acc_counter += <span class="num">1</span>
+    <span class="kw">return</span> <span class="str">f"Account {acc_id} created for {name}."</span>
+
+<span class="kw">def</span> <span class="fn">deposit</span>(acc_id, amount):
+    <span class="str">"""Deposit money into an account."""</span>
+    <span class="kw">if</span> acc_id <span class="kw">not in</span> accounts:
+        <span class="kw">return</span> <span class="str">"Error: Account not found."</span>
+    <span class="kw">if</span> amount &lt;= <span class="num">0</span>:
+        <span class="kw">return</span> <span class="str">"Error: Amount must be positive."</span>
+    accounts[acc_id][<span class="str">"balance"</span>] += amount
+    accounts[acc_id][<span class="str">"transactions"</span>].append(
+        {<span class="str">"type"</span>: <span class="str">"Deposit"</span>, <span class="str">"amount"</span>: amount}
+    )
+    bal = accounts[acc_id][<span class="str">"balance"</span>]
+    <span class="kw">return</span> <span class="str">f"Deposited Rs.{amount}. New balance: Rs.{bal}"</span>
+
+<span class="kw">def</span> <span class="fn">withdraw</span>(acc_id, amount):
+    <span class="str">"""Withdraw money from an account."""</span>
+    <span class="kw">if</span> acc_id <span class="kw">not in</span> accounts:
+        <span class="kw">return</span> <span class="str">"Error: Account not found."</span>
+    <span class="kw">if</span> amount &gt; accounts[acc_id][<span class="str">"balance"</span>]:
+        <span class="kw">return</span> <span class="str">"Error: Insufficient balance."</span>
+    accounts[acc_id][<span class="str">"balance"</span>] -= amount
+    accounts[acc_id][<span class="str">"transactions"</span>].append(
+        {<span class="str">"type"</span>: <span class="str">"Withdrawal"</span>, <span class="str">"amount"</span>: -amount}
+    )
+    bal = accounts[acc_id][<span class="str">"balance"</span>]
+    <span class="kw">return</span> <span class="str">f"Withdrawn Rs.{amount}. New balance: Rs.{bal}"</span>
+
+<span class="kw">def</span> <span class="fn">check_balance</span>(acc_id):
+    <span class="str">"""Return current balance."""</span>
+    <span class="kw">if</span> acc_id <span class="kw">not in</span> accounts:
+        <span class="kw">return</span> <span class="str">"Error: Account not found."</span>
+    name = accounts[acc_id][<span class="str">"name"</span>]
+    bal  = accounts[acc_id][<span class="str">"balance"</span>]
+    <span class="kw">return</span> <span class="str">f"Balance for {name}: Rs.{bal}"</span>
+
+<span class="kw">def</span> <span class="fn">main</span>():
+    <span class="kw">while</span> <span class="kw">True</span>:
+        print(<span class="str">"\\n1. Create Account  2. Deposit"</span>)
+        print(<span class="str">"3. Withdraw        4. Balance Inquiry  5. Exit"</span>)
+        choice = input(<span class="str">"Enter choice: "</span>).strip()
+        <span class="kw">if</span> choice == <span class="str">"1"</span>:
+            name = input(<span class="str">"Name: "</span>)
+            dep  = float(input(<span class="str">"Initial deposit: Rs."</span>))
+            print(create_account(name, dep))
+        <span class="kw">elif</span> choice == <span class="str">"2"</span>:
+            aid = input(<span class="str">"Account ID: "</span>)
+            amt = float(input(<span class="str">"Amount: Rs."</span>))
+            print(deposit(aid, amt))
+        <span class="kw">elif</span> choice == <span class="str">"3"</span>:
+            aid = input(<span class="str">"Account ID: "</span>)
+            amt = float(input(<span class="str">"Amount: Rs."</span>))
+            print(withdraw(aid, amt))
+        <span class="kw">elif</span> choice == <span class="str">"4"</span>:
+            aid = input(<span class="str">"Account ID: "</span>)
+            print(check_balance(aid))
+        <span class="kw">elif</span> choice == <span class="str">"5"</span>:
+            print(<span class="str">"Goodbye!"</span>); <span class="kw">break</span>
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    main()`;
+
+const ML_CODE = `<span class="cm"># malware_detector.py — Nirloba IT Pvt Ltd Internship Project</span>
+<span class="cm"># ML: Logistic Regression for malware detection on PE file features</span>
+<span class="cm"># pip install scikit-learn numpy</span>
+
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LogisticRegression
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> classification_report, accuracy_score
+
+FEATURE_NAMES = [
+    <span class="str">"entropy"</span>,         <span class="cm"># byte entropy (high = packed/encrypted)</span>
+    <span class="str">"file_size_kb"</span>,    <span class="cm"># file size in KB</span>
+    <span class="str">"api_call_count"</span>,  <span class="cm"># number of imported API calls</span>
+    <span class="str">"network_conns"</span>,   <span class="cm"># outbound network connections</span>
+    <span class="str">"registry_writes"</span>, <span class="cm"># registry write operations</span>
+    <span class="str">"is_packed"</span>,       <span class="cm"># packed executable (0/1)</span>
+    <span class="str">"has_shellcode"</span>,   <span class="cm"># shellcode-like bytes (0/1)</span>
+    <span class="str">"process_inject"</span>,  <span class="cm"># process injection (0/1)</span>
+    <span class="str">"keyboard_hook"</span>,   <span class="cm"># keyboard hook/keylogger (0/1)</span>
+    <span class="str">"persistence"</span>,     <span class="cm"># startup persistence (0/1)</span>
+    <span class="str">"data_exfil"</span>,      <span class="cm"># data exfiltration (0/1)</span>
+]
+
+<span class="kw">def</span> <span class="fn">generate_dataset</span>(n_samples=<span class="num">500</span>, random_state=<span class="num">42</span>):
+    np.random.seed(random_state)
+    half = n_samples // <span class="num">2</span>
+    X_clean = np.hstack([
+        np.column_stack([
+            np.random.normal(<span class="num">4.5</span>, <span class="num">0.8</span>, half),
+            np.random.uniform(<span class="num">50</span>, <span class="num">1500</span>, half),
+            np.random.randint(<span class="num">5</span>, <span class="num">60</span>, half),
+            np.random.randint(<span class="num">0</span>, <span class="num">5</span>, half),
+            np.random.randint(<span class="num">0</span>, <span class="num">10</span>, half),
+        ]),
+        np.random.binomial(<span class="num">1</span>, <span class="num">0.05</span>, (half, <span class="num">6</span>))
+    ])
+    X_malware = np.hstack([
+        np.column_stack([
+            np.random.normal(<span class="num">7.2</span>, <span class="num">0.5</span>, half),
+            np.random.uniform(<span class="num">100</span>, <span class="num">800</span>, half),
+            np.random.randint(<span class="num">50</span>, <span class="num">200</span>, half),
+            np.random.randint(<span class="num">5</span>, <span class="num">50</span>, half),
+            np.random.randint(<span class="num">10</span>, <span class="num">100</span>, half),
+        ]),
+        np.random.binomial(<span class="num">1</span>, <span class="num">0.75</span>, (half, <span class="num">6</span>))
+    ])
+    X = np.vstack([X_clean, X_malware])
+    y = np.array([<span class="num">0</span>] * half + [<span class="num">1</span>] * half)
+    <span class="kw">return</span> X, y
+
+<span class="kw">def</span> <span class="fn">train_model</span>():
+    X, y = generate_dataset()
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=<span class="num">0.2</span>, random_state=<span class="num">42</span>)
+    scaler = StandardScaler()
+    X_train = scaler.fit_transform(X_train)
+    X_test  = scaler.transform(X_test)
+    model = LogisticRegression(max_iter=<span class="num">200</span>)
+    model.fit(X_train, y_train)
+    y_pred = model.predict(X_test)
+    print(<span class="str">f"Accuracy: {accuracy_score(y_test, y_pred):.2%}"</span>)
+    print(classification_report(y_test, y_pred,
+          target_names=[<span class="str">"Clean"</span>, <span class="str">"Malware"</span>]))
+    <span class="kw">return</span> model, scaler
+
+<span class="kw">def</span> <span class="fn">predict_file</span>(model, scaler, features):
+    X = np.array(features).reshape(<span class="num">1</span>, -<span class="num">1</span>)
+    prob = model.predict_proba(scaler.transform(X))[<span class="num">0</span>][<span class="num">1</span>]
+    <span class="kw">return</span> {
+        <span class="str">"verdict"</span>: <span class="str">"MALWARE"</span> <span class="kw">if</span> prob &gt;= <span class="num">0.5</span> <span class="kw">else</span> <span class="str">"CLEAN"</span>,
+        <span class="str">"confidence"</span>: <span class="str">f"{prob:.1%}"</span>
+    }
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    model, scaler = train_model()
+    sample = [<span class="num">7.1</span>, <span class="num">420</span>, <span class="num">85</span>, <span class="num">12</span>, <span class="num">30</span>, <span class="num">1</span>, <span class="num">1</span>, <span class="num">0</span>, <span class="num">1</span>, <span class="num">1</span>, <span class="num">0</span>]
+    print(predict_file(model, scaler, sample))`;
+
+function showCode(which) {
+  document.getElementById('code-display').innerHTML =
+    which === 'banking' ? BANKING_CODE : ML_CODE;
+}
+
+showCode('banking');
+</script>
+</body>
+</html>
